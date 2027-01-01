@@ -1,0 +1,25 @@
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito',system-ui,sans-serif;overflow-x:clip;color-scheme:light}
+h1,h2,h3{font-family:'Baloo 2','Nunito',system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,8vw,44px)}h2{font-size:24px}h3{font-size:18px}
+p{margin:0}
+main{max-width:720px;margin:0 auto;padding:0 16px 140px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:#1a1a1a}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-weight:700;margin:14px 0 6px}
+.demo-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;padding:8px 16px;background:#1d1a16;color:#fff;font-size:13px;text-align:center}
+.demo-bar a{color:#ffc629;font-weight:800}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:800}
+.chips button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 18px;border:0;border-radius:14px;background:var(--main);color:#fff;font-weight:800;font-size:17px;text-decoration:none;text-align:center}
+.btn.wa{background:#1fae5b}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.nota{font-size:13px;opacity:.75}
+.hecho{margin-top:10px;padding:10px 12px;border-radius:12px;background:#e7f7ee;color:#134d2c;font-size:14px;display:none}
+.hecho.si{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

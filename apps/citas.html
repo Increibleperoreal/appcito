@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<title>Barbería Filo Fino</title>
+<meta name="claude:search" content="Demo de app de citas para una barbería: el cliente escoge el servicio, el día y la hora libre, y manda la reserva por WhatsApp. Fondo gris carbón con rojo ladrillo, tarjetas de servicios y una tira de días. Parecido a una agenda o reservador de turnos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#f4f1ec;--ink:#1f1d1b;--main:#b3342a;--acc:#b3342a;--line:#ddd6cc}
+header{background:#262322;color:#f4f1ec;padding:22px 16px 26px}
+header .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:center}
+header p{opacity:.85;margin-top:6px}
+h2{margin:26px 0 10px}
+.serv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.serv button{text-align:left;min-height:92px;padding:12px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.serv button b{display:block;font-size:16px}
+.serv button span{display:block;font-size:14px;opacity:.7}
+.serv button i{font-style:normal;font-weight:800;color:var(--main);font-size:18px}
+.serv button[aria-pressed=true]{border-color:var(--main);background:#fbeceb}
+.dias{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.dias button{flex:none;width:68px;min-height:76px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);scroll-snap-align:start}
+.dias button small{display:block;font-size:13px;text-transform:capitalize}
+.dias button b{font-size:22px}
+.dias button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.dias button:disabled{opacity:.4}
+.horas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.horas button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;color:var(--ink)}
+.horas button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.horas button:disabled{text-decoration:line-through;opacity:.35}
+.resumen{margin-top:24px;padding:16px;border-radius:18px;background:#262322;color:#f4f1ec}
+.resumen p{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <div>
+      <h1>Barbería Filo Fino</h1>
+      <p>Reserva tu turno y llega directo a la silla. Lunes a sábado, 9:00 a. m. a 6:00 p. m.</p>
+    </div>
+    <svg viewBox="0 0 92 120" aria-hidden="true">
+      <rect x="30" y="4" width="32" height="10" rx="5" fill="#cfc6ba"/>
+      <rect x="30" y="106" width="32" height="10" rx="5" fill="#cfc6ba"/>
+      <clipPath id="poste"><rect x="34" y="14" width="24" height="92" rx="12"/></clipPath>
+      <rect x="34" y="14" width="24" height="92" rx="12" fill="#f4f1ec"/>
+      <g clip-path="url(#poste)"><g id="rayas">
+        <path d="M20 10l40 30v14L20 24z M20 40l40 30v14L20 54z M20 70l40 30v14L20 84z M20 100l40 30v14l-40-30z" fill="#b3342a"/>
+      </g></g>
+      <rect x="50" y="14" width="6" height="92" fill="#fff" opacity=".35"/>
+    </svg>
+  </div>
+</header>
+<main>
+  <h2>1. Escoge el servicio</h2>
+  <div class="serv" id="serv"></div>
+  <h2>2. Escoge el día</h2>
+  <div class="dias" id="dias"></div>
+  <h2>3. Escoge la hora</h2>
+  <div class="horas" id="horas"></div>
+  <p class="nota" style="margin-top:8px">Las horas tachadas están ocupadas (ejemplo). Precios de ejemplo.</p>
+  <label for="nombre">Tu nombre</label>
+  <input id="nombre" autocomplete="name" placeholder="Ej.: Josué">
+  <div class="resumen" id="resumen"></div>
+  <a class="btn wa" id="enviar" style="margin-top:14px" href="#" target="_blank" rel="noopener" aria-disabled="true">Reservar por WhatsApp</a>
+  <p class="hecho" id="hecho">Se abrió WhatsApp con tu reserva escrita. Toca Enviar y la barbería te confirma.</p>
+</main>
+<script src="comun.js"></script>
+<script>
+{
+  const SERV = [
+    { id: 'corte', n: 'Corte clásico', d: '30 min', p: 5 },
+    { id: 'fade', n: 'Corte degradado', d: '45 min', p: 6 },
+    { id: 'barba', n: 'Arreglo de barba', d: '20 min', p: 4 },
+    { id: 'combo', n: 'Corte + barba', d: '60 min', p: 9 },
+    { id: 'nino', n: 'Corte de niño', d: '30 min', p: 4 },
+    { id: 'cejas', n: 'Cejas', d: '10 min', p: 2 }
+  ];
+  const $ = id => document.getElementById(id);
+  let serv = 'fade', dia = null, hora = null;
+  const hoy = hoyLocal();
+  const DIAS_LISTA = Array.from({ length: 12 }, (_, k) => { const d = new Date(hoy); d.setDate(d.getDate() + k); return d; });
+  function horasDe(d) {
+    const out = [];
+    for (let m = 9 * 60; m <= 17 * 60 + 30; m += 30) out.push(m);
+    return out;
+  }
+  function ocupada(d, m) { const s = d.getDate() * 7 + m / 30 * 13 + d.getMonth(); return (s % 5) === 0 || (s % 11) === 3; }
+  function txtHora(m) { const h = Math.floor(m / 60), mm = m % 60, h12 = ((h + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + (h < 12 ? ' a. m.' : ' p. m.'); }
+  function pintarServ() {
+    $('serv').innerHTML = SERV.map(s => `<button data-s="${s.id}" aria-pressed="${s.id === serv}"><b>${s.n}</b><span>${s.d}</span><i>${usd(s.p)}</i></button>`).join('');
+  }
+  function pintarDias() {
+    $('dias').innerHTML = DIAS_LISTA.map((d, k) => {
+      const cerrado = d.getDay() === 0;
+      return `<button data-d="${k}" ${cerrado ? 'disabled title="Cerrado"' : ''} aria-pressed="${dia === k}"><small>${k === 0 ? 'hoy' : DIAS[d.getDay()].slice(0, 3)}</small><b>${d.getDate()}</b><small>${cerrado ? 'cerrado' : MESES[d.getMonth()].slice(0, 3)}</small></button>`;
+    }).join('');
+  }
+  function pintarHoras() {
+    if (dia === null) { $('horas').innerHTML = '<p class="nota" style="grid-column:1/-1">Primero escoge un día.</p>'; return; }
+    const d = DIAS_LISTA[dia], ahora = new Date(), minAhora = ahora.getHours() * 60 + ahora.getMinutes();
+    $('horas').innerHTML = horasDe(d).map(m => {
+      const no = ocupada(d, m) || (dia === 0 && m <= minAhora + 30);
+      return `<button data-h="${m}" ${no ? 'disabled' : ''} aria-pressed="${hora === m}">${txtHora(m).replace(' a. m.', '').replace(' p. m.', '')}<br><small>${m < 720 ? 'a. m.' : 'p. m.'}</small></button>`;
+    }).join('');
+  }
+  function actualizar() {
+    const s = SERV.find(x => x.id === serv), nombre = $('nombre').value.trim();
+    const d = dia !== null ? DIAS_LISTA[dia] : null;
+    $('resumen').innerHTML = `<p><b>${s.n}</b> · ${usd(s.p)}</p><p>${d ? fechaLarga(d) : 'Sin día'}${hora !== null ? ' a las ' + txtHora(hora) : ''}</p><p>${nombre ? esc(nombre) : 'Escribe tu nombre'}</p>`;
+    const listo = d && hora !== null && nombre;
+    const txt = `Hola, quiero reservar en Barbería Filo Fino (demo Appcito):\n• Servicio: ${s.n} (${usd(s.p)})\n• Día: ${d ? fechaLarga(d) : ''}\n• Hora: ${hora !== null ? txtHora(hora) : ''}\n• Nombre: ${nombre}\n¿Me confirman, por favor?`;
+    $('enviar').href = listo ? wa(txt) : '#';
+    $('enviar').setAttribute('aria-disabled', listo ? 'false' : 'true');
+    $('enviar').textContent = listo ? 'Reservar por WhatsApp' : (!d ? 'Escoge un día' : hora === null ? 'Escoge una hora' : 'Escribe tu nombre');
+  }
+  $('serv').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; serv = b.dataset.s; pintarServ(); actualizar(); });
+  $('dias').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; dia = +b.dataset.d; hora = null; pintarDias(); pintarHoras(); actualizar(); });
+  $('horas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; hora = +b.dataset.h; pintarHoras(); actualizar(); });
+  $('nombre').addEventListener('input', actualizar);
+  $('enviar').addEventListener('click', e => { if ($('enviar').getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } $('hecho').classList.add('si'); });
+  dia = DIAS_LISTA.findIndex((d, k) => k > 0 && d.getDay() !== 0);
+  pintarServ(); pintarDias(); pintarHoras(); actualizar();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

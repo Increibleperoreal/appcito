@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<title>Taller El Pistón</title>
+<meta name="claude:search" content="Demo de tarjeta digital para un taller mecánico: muestra si está abierto ahora, los servicios con precios desde, el horario de la semana y botones para escribir por WhatsApp, llamar y compartir la tarjeta. Gris grafito con naranja de seguridad. Parecido a una tarjeta de presentación o página de enlaces.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#2a2d31;--ink:#f3f1ee;--main:#ff6a1a;--acc:#ff6a1a;--line:#43474d}
+body{color-scheme:dark}
+.carta{max-width:520px;margin:18px auto 0;padding:0 16px 40px}
+.logo{display:grid;place-items:center;padding:26px 0 10px}
+.logo svg{width:132px;height:132px}
+h1{text-align:center}
+.sub{text-align:center;opacity:.8;margin-top:6px}
+.estado{display:flex;justify-content:center;margin:14px 0}
+.estado span{padding:6px 14px;border-radius:999px;font-weight:800;background:#1f6f43;color:#e8fff1}
+.estado span.cerrado{background:#6b2b22;color:#ffe9e4}
+.acciones{display:grid;gap:10px;margin-top:10px}
+.btn.sec{background:#3a3e44;color:var(--ink)}
+.num{text-align:center;font-size:14px;opacity:.75}
+h2{margin:28px 0 10px;font-size:20px}
+.serv{display:grid;gap:8px}
+.serv div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:#33373c}
+.serv b{color:var(--main);white-space:nowrap}
+.hor{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}
+.hor .hoy{color:var(--main);font-weight:800}
+.hecho{background:#1f3b2b;color:#d9ffe8}
+</style>
+</head>
+<body>
+<div class="carta">
+  <div class="logo"><svg viewBox="0 0 132 132" aria-hidden="true">
+    <circle cx="66" cy="66" r="62" fill="#34383d"/>
+    <g fill="#ff6a1a" id="engrane"></g>
+    <circle cx="66" cy="66" r="26" fill="#2a2d31"/>
+    <rect x="58" y="40" width="16" height="30" rx="4" fill="#d8dadd"/><rect x="54" y="68" width="24" height="10" rx="3" fill="#b9bcc1"/><rect x="62" y="78" width="8" height="14" rx="2" fill="#9a9ea4"/>
+    <path d="M60 46h12M60 52h12" stroke="#9a9ea4" stroke-width="2"/>
+  </svg></div>
+  <h1>Taller El Pistón</h1>
+  <p class="sub">Mecánica general, frenos y electricidad automotriz</p>
+  <div class="estado"><span id="estado">Calculando…</span></div>
+  <div class="acciones">
+    <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    <a class="btn sec" id="tel" href="tel:+50379854224">Llamar</a>
+    <p class="num">Número: <span id="numTxt"></span></p>
+    <button class="btn sec" id="compartir">Copiar enlace de esta tarjeta</button>
+    <p class="hecho" id="hecho">Enlace copiado. Pégalo en WhatsApp o Facebook.</p>
+  </div>
+  <h2>Servicios</h2>
+  <div class="serv" id="serv"></div>
+  <p class="nota" style="margin-top:8px">Precios «desde», de ejemplo.</p>
+  <h2>Horario</h2>
+  <div class="hor" id="hor"></div>
+</div>
+<script src="comun.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const SERV = [['Cambio de aceite y filtro', 25], ['Revisión de frenos', 15], ['Escaneo computarizado', 20], ['Alineado y balanceo', 30], ['Batería y sistema eléctrico', 10], ['Afinado de motor', 45]];
+  const HOR = [null, [7, 17], [7, 17], [7, 17], [7, 17], [7, 17], [7, 12]]; // domingo a sábado
+  const h12 = h => (((h + 11) % 12) + 1) + ':00 ' + (h < 12 ? 'a. m.' : 'p. m.');
+  $('serv').innerHTML = SERV.map(([n, p]) => `<div><span>${n}</span><b>desde ${usd(p)}</b></div>`).join('');
+  const hoy = new Date().getDay(), orden = [1, 2, 3, 4, 5, 6, 0];
+  $('hor').innerHTML = orden.map(d => `<span class="${d === hoy ? 'hoy' : ''}" style="text-transform:capitalize">${DIAS[d]}</span><span class="${d === hoy ? 'hoy' : ''}">${HOR[d] ? h12(HOR[d][0]) + ' a ' + h12(HOR[d][1]) : 'Cerrado'}</span>`).join('');
+  function estado() {
+    const a = new Date(), r = HOR[a.getDay()], h = a.getHours() + a.getMinutes() / 60;
+    const abierto = r && h >= r[0] && h < r[1];
+    $('estado').textContent = abierto ? 'Abierto ahora · cierra a las ' + h12(r[1]) : 'Cerrado ahora';
+    $('estado').classList.toggle('cerrado', !abierto);
+  }
+  estado(); setInterval(estado, 60000);
+  let g = ''; for (let k = 0; k < 10; k++) g += `<rect x="58" y="8" width="16" height="22" rx="4" transform="rotate(${k * 36} 66 66)"/>`;
+  $('engrane').innerHTML = g + '<circle cx="66" cy="66" r="42"/>';
+  $('numTxt').textContent = APPCITO.numTxt;
+  $('wa').href = wa('Hola, vi su tarjeta de Taller El Pistón (demo Appcito). Quiero cotizar un servicio para mi carro.');
+  $('compartir').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(location.href.split('#')[0]); $('hecho').textContent = 'Enlace copiado. Pégalo en WhatsApp o Facebook.'; }
+    catch (e) { $('hecho').textContent = 'No se pudo copiar aquí. Copia el enlace desde la barra de direcciones.'; }
+    $('hecho').classList.add('si');
+  });
+}
+</script>
+</body>
+</html>

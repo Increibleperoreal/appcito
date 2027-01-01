@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<title>Tienda Lunita</title>
+<meta name="claude:search" content="Demo de catálogo para una tienda de ropa: el cliente busca, filtra por categoría, escoge talla y color, junta prendas en su bolsa y manda el pedido por WhatsApp. Tarjetas de prendas dibujadas en colores, fondo blanco con rosa coral. Parecido a una tienda en línea sencilla.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#ffffff;--ink:#22212b;--main:#e5484d;--acc:#e5484d;--line:#ecdfe0}
+header{background:#ffe3df;padding:20px 16px}
+header .in{max-width:720px;margin:0 auto}
+header p{margin-top:6px}
+.buscar{margin:14px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.prod{border:2px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.prod .foto{background:#f7f2ef;display:grid;place-items:center;aspect-ratio:1}
+.prod .foto svg{width:78%;height:78%}
+.prod .info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.prod h3{font-size:16px}
+.prod .pr{font-weight:800;color:var(--main)}
+.tallas,.colores{display:flex;flex-wrap:wrap;gap:6px}
+.tallas button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;color:var(--ink)}
+.tallas button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.colores button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.colores button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.add{margin-top:auto;min-height:46px;border-radius:12px;border:0;background:var(--main);color:#fff;font-weight:800}
+.bolsa{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -6px 24px #0002;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .25s;max-height:70vh;overflow:auto}
+.bolsa.ver{transform:none}
+.bolsa .in{max-width:688px;margin:0 auto}
+.fila{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.fila button{min-width:44px;min-height:44px;border:0;background:none;font-size:20px;color:var(--main)}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:19px;margin:8px 0}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Tienda Lunita</h1>
+  <p>Ropa bonita para toda la familia. Escoge, aparta por WhatsApp y te la enviamos o pasas por ella.</p>
+</div></header>
+<main>
+  <div class="buscar"><label for="q" style="margin-top:0">Buscar</label><input id="q" type="search" placeholder="Ej.: vestido, gorra, niño"></div>
+  <div class="chips" id="cats" role="toolbar" aria-label="Categorías"></div>
+  <div class="grid" id="grid"></div>
+  <p class="nota" style="margin-top:12px">Productos y precios de ejemplo.</p>
+</main>
+<div class="bolsa" id="bolsa"><div class="in">
+  <h2>Tu bolsa</h2>
+  <div id="items"></div>
+  <div class="tot"><span>Total</span><span id="total">$0.00</span></div>
+  <label for="nombre" style="margin-top:6px">Tu nombre</label>
+  <input id="nombre" autocomplete="name" placeholder="Ej.: Daniela">
+  <a class="btn wa" id="enviar" style="margin-top:12px" href="#" target="_blank" rel="noopener" aria-disabled="true">Apartar por WhatsApp</a>
+  <p class="hecho" id="hecho">Se abrió WhatsApp con tu pedido escrito. Toca Enviar y la tienda te responde.</p>
+</div></div>
+<script src="comun.js"></script>
+<script>
+{
+  const FORMAS = {
+    blusa: c => `<path d="M30 20l18-8q12 10 24 0l18 8 16 22-16 10-6-8v66H36V44l-6 8-16-10z" fill="${c}"/><path d="M48 12q12 10 24 0" stroke="#0002" stroke-width="3" fill="none"/><path d="M84 44v66" stroke="#fff3" stroke-width="8"/>`,
+    vestido: c => `<path d="M46 10h28l-2 22 8 12 20 70H20l20-70 8-12z" fill="${c}"/><path d="M40 44h40" stroke="#0002" stroke-width="4"/><path d="M76 50l16 60" stroke="#fff3" stroke-width="8"/>`,
+    short: c => `<path d="M28 22h64l8 76H66l-6-44-6 44H20z" fill="${c}"/><path d="M28 30h64" stroke="#0002" stroke-width="4"/><path d="M88 34l6 60" stroke="#fff3" stroke-width="7"/>`,
+    gorra: c => `<path d="M22 74q4-50 44-50t40 50z" fill="${c}"/><path d="M12 76q54-10 104 0q-10 12-52 10t-52-10z" fill="${c}" opacity=".8"/><circle cx="64" cy="26" r="5" fill="#0003"/><path d="M86 36q14 14 16 36" stroke="#fff3" stroke-width="7" fill="none"/>`,
+    nino: c => `<path d="M36 26l16-6q8 8 16 0l16 6 12 18-12 8-4-6v50H40V46l-4 6-12-8z" fill="${c}"/><circle cx="60" cy="62" r="10" fill="#fff8"/><path d="M80 46v50" stroke="#fff3" stroke-width="6"/>`
+  };
+  const PROD = [
+    { id: 'b1', cat: 'Mujer', n: 'Blusa de lino', p: 14.5, f: 'blusa', t: ['S', 'M', 'L'], c: ['#f08a7e', '#f6f0e6', '#7aa8d8'] },
+    { id: 'v1', cat: 'Mujer', n: 'Vestido floreado', p: 24, f: 'vestido', t: ['S', 'M', 'L', 'XL'], c: ['#e5484d', '#ffd166', '#5e9c76'] },
+    { id: 'v2', cat: 'Mujer', n: 'Vestido de playa', p: 19.99, f: 'vestido', t: ['S', 'M', 'L'], c: ['#4cc9f0', '#ffffff', '#f4a261'] },
+    { id: 'c1', cat: 'Hombre', n: 'Camisa casual', p: 16, f: 'blusa', t: ['M', 'L', 'XL'], c: ['#34495e', '#c0c7cf', '#b5651d'] },
+    { id: 's1', cat: 'Hombre', n: 'Short de mezclilla', p: 15, f: 'short', t: ['30', '32', '34', '36'], c: ['#4a6fa5', '#2b3a55'] },
+    { id: 'n1', cat: 'Niños', n: 'Camiseta de niño', p: 7.5, f: 'nino', t: ['4', '6', '8', '10'], c: ['#ffb703', '#8ecae6', '#e76f51'] },
+    { id: 'n2', cat: 'Niños', n: 'Vestidito de niña', p: 11, f: 'vestido', t: ['2', '4', '6', '8'], c: ['#ffafcc', '#cdb4db', '#ffffff'] },
+    { id: 'g1', cat: 'Accesorios', n: 'Gorra bordada', p: 9, f: 'gorra', t: ['Única'], c: ['#1d3557', '#e63946', '#f1faee'] }
+  ];
+  const CATS = ['Todo', 'Mujer', 'Hombre', 'Niños', 'Accesorios'];
+  const $ = id => document.getElementById(id);
+  let cat = 'Todo';
+  const elec = {}; PROD.forEach(p => elec[p.id] = { t: p.t[Math.min(1, p.t.length - 1)], c: p.c[0] });
+  let bolsa = [];
+  try { bolsa = JSON.parse(localStorage.getItem('lunita') || '[]'); } catch (e) {}
+  const nomColor = { '#f08a7e': 'coral', '#f6f0e6': 'crema', '#7aa8d8': 'celeste', '#e5484d': 'rojo', '#ffd166': 'amarillo', '#5e9c76': 'verde', '#4cc9f0': 'turquesa', '#ffffff': 'blanco', '#f4a261': 'durazno', '#34495e': 'azul oscuro', '#c0c7cf': 'gris', '#b5651d': 'café', '#4a6fa5': 'azul', '#2b3a55': 'azul noche', '#ffb703': 'amarillo', '#8ecae6': 'celeste', '#e76f51': 'naranja', '#ffafcc': 'rosado', '#cdb4db': 'lila', '#1d3557': 'azul marino', '#e63946': 'rojo', '#f1faee': 'blanco' };
+  function colorTxt(c, k) { return nomColor[c] || ('color ' + (k + 1)); }
+  function pintarCats() { $('cats').innerHTML = CATS.map(c => `<button data-c="${c}" aria-pressed="${c === cat}">${c}</button>`).join(''); }
+  function pintar() {
+    const q = $('q').value.trim().toLowerCase();
+    const lista = PROD.filter(p => (cat === 'Todo' || p.cat === cat) && (!q || (p.n + ' ' + p.cat).toLowerCase().includes(q)));
+    $('grid').innerHTML = lista.length ? lista.map(p => `<article class="prod">
+      <div class="foto"><svg viewBox="0 0 128 128" role="img" aria-label="${p.n}">${FORMAS[p.f](elec[p.id].c)}</svg></div>
+      <div class="info"><h3>${p.n}</h3><span class="pr">${usd(p.p)}</span>
+        <div class="tallas">${p.t.map(t => `<button data-id="${p.id}" data-t="${t}" aria-pressed="${elec[p.id].t === t}" aria-label="Talla ${t}">${t}</button>`).join('')}</div>
+        <div class="colores">${p.c.map((c, k) => `<button data-id="${p.id}" data-col="${c}" style="background:${c}" aria-pressed="${elec[p.id].c === c}" aria-label="${colorTxt(c, k)}"></button>`).join('')}</div>
+        <button class="add" data-add="${p.id}">Agregar a la bolsa</button></div></article>`).join('')
+      : '<p>No encontramos eso. Prueba con otra palabra.</p>';
+  }
+  function actualizar() {
+    try { localStorage.setItem('lunita', JSON.stringify(bolsa)); } catch (e) {}
+    $('bolsa').classList.toggle('ver', bolsa.length > 0);
+    document.querySelector('main').style.paddingBottom = bolsa.length ? '60vh' : '';
+    $('items').innerHTML = bolsa.map((b, k) => { const p = PROD.find(x => x.id === b.id); return `<div class="fila"><span>${p.n} · talla ${esc(b.t)} <i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${b.c};border:1px solid #0003;vertical-align:-2px"></i></span><span>${usd(p.p)}<button data-quitar="${k}" aria-label="Quitar">×</button></span></div>`; }).join('');
+    const tot = bolsa.reduce((s, b) => s + PROD.find(x => x.id === b.id).p, 0);
+    $('total').textContent = usd(tot);
+    const nombre = $('nombre').value.trim(), listo = bolsa.length && nombre;
+    const txt = `Hola, quiero apartar en Tienda Lunita (demo Appcito):\n` + bolsa.map(b => { const p = PROD.find(x => x.id === b.id); return `• ${p.n}, talla ${b.t}, ${colorTxt(b.c, p.c.indexOf(b.c))} — ${usd(p.p)}`; }).join('\n') + `\nTotal: ${usd(tot)}\nNombre: ${nombre}`;
+    $('enviar').href = listo ? wa(txt) : '#';
+    $('enviar').setAttribute('aria-disabled', listo ? 'false' : 'true');
+    $('enviar').textContent = listo ? 'Apartar por WhatsApp' : 'Escribe tu nombre';
+  }
+  $('cats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; pintarCats(); pintar(); });
+  $('q').addEventListener('input', pintar);
+  $('grid').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.t) { elec[b.dataset.id].t = b.dataset.t; pintar(); }
+    else if (b.dataset.col) { elec[b.dataset.id].c = b.dataset.col; pintar(); }
+    else if (b.dataset.add) { const id = b.dataset.add; bolsa.push({ id, t: elec[id].t, c: elec[id].c }); b.textContent = '¡Agregado!'; setTimeout(pintar, 700); actualizar(); }
+  });
+  $('items').addEventListener('click', e => { const b = e.target.closest('button[data-quitar]'); if (!b) return; bolsa.splice(+b.dataset.quitar, 1); actualizar(); });
+  $('nombre').addEventListener('input', actualizar);
+  $('enviar').addEventListener('click', e => { if ($('enviar').getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } $('hecho').classList.add('si'); });
+  pintarCats(); pintar(); actualizar();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

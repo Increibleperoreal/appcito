@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<title>Pastelería Nube Dulce</title>
+<meta name="claude:search" content="Demo de cotizador de pasteles: el cliente escoge tamaño, sabor, relleno, decoración y mensaje, ve el pastel dibujado cambiar en vivo y el precio total, y manda el encargo por WhatsApp. Colores rosa pastel y chocolate. Parecido a un configurador de pedidos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#fff4f6;--ink:#3a1f1a;--main:#d94a78;--acc:#d94a78;--line:#f2cfd9}
+header{background:#ffd9e3;padding:20px 16px 8px}
+header .in{max-width:720px;margin:0 auto}
+header p{margin-top:6px}
+.vista{max-width:720px;margin:0 auto;display:grid;place-items:center;padding:6px 16px 0;background:#ffd9e3}
+.vista svg{width:min(100%,360px);height:auto}
+.precio{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:720px;margin:0 auto;padding:12px 16px;background:#3a1f1a;color:#fff4f6;border-radius:0 0 18px 18px}
+.precio b{font-size:26px;font-family:'Baloo 2',sans-serif}
+h2{margin:22px 0 8px;font-size:20px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.ops button{min-height:56px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:800;text-align:left;display:flex;align-items:center;gap:10px}
+.ops button i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #0002}
+.ops button small{display:block;font-weight:400;font-size:13px;opacity:.75}
+.ops button[aria-pressed=true]{border-color:var(--main);background:#ffe8ee}
+@media (prefers-reduced-motion:no-preference){#pastel *{transition:fill .35s}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Pastelería Nube Dulce</h1>
+  <p>Arma tu pastel como lo quieres y mira el precio al instante. Encargos con 2 días de anticipación.</p>
+</div></header>
+<div class="vista"><svg id="pastel" viewBox="0 0 360 250" role="img" aria-label="Vista del pastel"></svg></div>
+<div class="precio"><span id="desc">Pastel</span><b id="total">$0.00</b></div>
+<main>
+  <h2>Tamaño</h2><div class="ops" id="tam"></div>
+  <h2>Sabor del pan</h2><div class="ops" id="sab"></div>
+  <h2>Relleno</h2><div class="ops" id="rel"></div>
+  <h2>Decoración</h2><div class="ops" id="dec"></div>
+  <label for="msj">Mensaje en el pastel (opcional)</label>
+  <input id="msj" maxlength="22" placeholder="Ej.: Feliz cumple, Sofi">
+  <label for="fecha">¿Para qué día?</label>
+  <input id="fecha" type="date">
+  <label for="nombre">Tu nombre</label>
+  <input id="nombre" autocomplete="name" placeholder="Ej.: Marisol">
+  <p class="nota" style="margin-top:10px">Precios de ejemplo.</p>
+  <a class="btn wa" id="enviar" style="margin-top:16px" href="#" target="_blank" rel="noopener" aria-disabled="true">Encargar por WhatsApp</a>
+  <p class="hecho" id="hecho">Se abrió WhatsApp con tu encargo escrito. Toca Enviar y la pastelería te confirma.</p>
+</main>
+<script src="comun.js"></script>
+<script>
+{
+  const O = {
+    tam: [{ id: 'p', n: 'Pequeño', d: '8 porciones', p: 14, pisos: 1 }, { id: 'm', n: 'Mediano', d: '16 porciones', p: 24, pisos: 1 }, { id: 'g', n: 'Grande', d: '30 porciones', p: 38, pisos: 2 }, { id: 'f', n: 'De fiesta', d: '50 porciones', p: 60, pisos: 3 }],
+    sab: [{ id: 'vai', n: 'Vainilla', p: 0, c: '#f6dfa4' }, { id: 'cho', n: 'Chocolate', p: 0, c: '#6b3b22' }, { id: 'tl', n: 'Tres leches', p: 3, c: '#fbf0d2' }, { id: 'rv', n: 'Red velvet', p: 4, c: '#a8243a' }],
+    rel: [{ id: 'fre', n: 'Fresa', p: 0, c: '#e8465e' }, { id: 'dl', n: 'Dulce de leche', p: 0, c: '#c2813a' }, { id: 'cre', n: 'Crema batida', p: 0, c: '#fffaf2' }, { id: 'pin', n: 'Piña', p: 0, c: '#f4c63d' }],
+    dec: [{ id: 'sen', n: 'Sencilla', d: 'Betún y chispas', p: 0, c: '#ffd9e3' }, { id: 'flo', n: 'Flores', d: 'Flores de betún', p: 5, c: '#fff' }, { id: 'fru', n: 'Frutas', d: 'Fresas y kiwi', p: 6, c: '#fff' }, { id: 'per', n: 'Personaje', d: 'Tema que tú digas', p: 9, c: '#bfe3ff' }]
+  };
+  const NOM = { tam: 'Tamaño', sab: 'Sabor', rel: 'Relleno', dec: 'Decoración' };
+  const sel = { tam: 'm', sab: 'cho', rel: 'fre', dec: 'flo' };
+  const $ = id => document.getElementById(id);
+  const f = (k) => O[k].find(x => x.id === sel[k]);
+  const min = hoyLocal(); min.setDate(min.getDate() + 2);
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  $('fecha').min = iso(min); if (!$('fecha').value) $('fecha').value = iso(min);
+
+  function pintarOps() {
+    for (const k in O) $(k).innerHTML = O[k].map(o => `<button data-k="${k}" data-v="${o.id}" aria-pressed="${sel[k] === o.id}">${o.c ? `<i style="background:${o.c}"></i>` : ''}<span>${o.n}${o.d ? `<small>${o.d}</small>` : ''}${o.p ? `<small>+${usd(o.p)}</small>` : ''}</span></button>`).join('');
+  }
+  function total() { return f('tam').p + f('sab').p + f('dec').p; }
+  function dibujar() {
+    const pisos = f('tam').pisos, pan = f('sab').c, rel = f('rel').c, dec = sel.dec, anchoBase = [0, 220, 240, 250][pisos];
+    let y = 214, s = '<ellipse cx="180" cy="226" rx="160" ry="16" fill="#e9b7c6"/><ellipse cx="180" cy="220" rx="150" ry="14" fill="#fff"/>';
+    const niveles = [];
+    for (let k = 0; k < pisos; k++) { const w = anchoBase - k * 62, h = pisos === 1 ? 92 : 62; niveles.push({ w, h, top: y - h }); y -= h; }
+    niveles.forEach((n, k) => {
+      const x = 180 - n.w / 2, cap = n.h / 3;
+      s += `<rect x="${x}" y="${n.top}" width="${n.w}" height="${n.h}" rx="10" fill="${pan}"/>`
+        + `<rect x="${x}" y="${n.top + cap - 4}" width="${n.w}" height="8" fill="${rel}"/><rect x="${x}" y="${n.top + 2 * cap - 4}" width="${n.w}" height="8" fill="${rel}"/>`
+        + `<rect x="${x + n.w - 18}" y="${n.top}" width="14" height="${n.h}" fill="#fff" opacity=".18"/>`
+        + `<path d="M${x} ${n.top + 12} q ${n.w / 12} 16 ${n.w / 6} 0 t ${n.w / 6} 0 t ${n.w / 6} 0 t ${n.w / 6} 0 t ${n.w / 6} 0 t ${n.w / 6} 0 V ${n.top} H ${x} z" fill="#fff4f6"/>`
+        + `<ellipse cx="180" cy="${n.top}" rx="${n.w / 2}" ry="9" fill="#fff4f6"/>`;
+      if (dec === 'flo') for (let i = 0; i < 5; i++) { const cx = x + 20 + i * (n.w - 40) / 4; s += `<circle cx="${cx}" cy="${n.top + 30}" r="8" fill="#f38fb0"/><circle cx="${cx}" cy="${n.top + 30}" r="3" fill="#ffd34d"/>`; }
+      if (dec === 'sen') for (let i = 0; i < 16; i++) s += `<rect x="${x + 10 + (i * 37) % (n.w - 20)}" y="${n.top + 22 + (i * 13) % (n.h - 30)}" width="8" height="3" rx="1.5" fill="${['#ff6b8b', '#5cc8ff', '#ffd34d', '#7bd88f'][i % 4]}" transform="rotate(${i * 40} ${x + 14 + (i * 37) % (n.w - 20)} ${n.top + 23 + (i * 13) % (n.h - 30)})"/>`;
+    });
+    const arriba = niveles[niveles.length - 1];
+    if (dec === 'fru') for (let i = 0; i < 5; i++) { const cx = 180 - arriba.w / 2 + 24 + i * (arriba.w - 48) / 4; s += i % 2 ? `<circle cx="${cx}" cy="${arriba.top - 6}" r="9" fill="#7cb342"/><circle cx="${cx}" cy="${arriba.top - 6}" r="4" fill="#dcedc8"/>` : `<path d="M${cx - 9} ${arriba.top - 10} q 9 26 18 0 q -9 -8 -18 0z" fill="#e53950"/><path d="M${cx - 4} ${arriba.top - 12} l4 -6 l4 6z" fill="#558b2f"/>`; }
+    if (dec === 'per') s += `<circle cx="180" cy="${arriba.top - 26}" r="22" fill="#5cc8ff"/><circle cx="172" cy="${arriba.top - 30}" r="3" fill="#1d1a16"/><circle cx="188" cy="${arriba.top - 30}" r="3" fill="#1d1a16"/><path d="M171 ${arriba.top - 20} q9 8 18 0" stroke="#1d1a16" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="180" cy="${arriba.top - 4}" rx="26" ry="6" fill="#3aa0d8"/>`;
+    const m = $('msj').value.trim();
+    if (m) { const base = niveles[0]; s += `<text x="180" y="${base.top + base.h / 2 + 8}" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="${Math.max(14, 26 - m.length / 2)}" font-weight="800" fill="${sel.sab === 'cho' || sel.sab === 'rv' ? '#fff4f6' : '#a8243a'}">${esc(m)}</text>`; }
+    s += `<rect x="176" y="${arriba.top - (dec === 'per' ? 72 : 40)}" width="8" height="28" rx="3" fill="#5cc8ff"/><path d="M180 ${arriba.top - (dec === 'per' ? 86 : 54)} q 7 8 0 12 q -7 -4 0 -12z" fill="#ffb020"/>`;
+    $('pastel').innerHTML = s;
+  }
+  function actualizar() {
+    const t = f('tam'), nombre = $('nombre').value.trim(), msj = $('msj').value.trim(), fv = $('fecha').value;
+    $('total').textContent = usd(total());
+    $('desc').textContent = `${t.n} · ${f('sab').n}`;
+    let fechaTxt = '', fechaOk = false;
+    if (fv) { const [a, mm, d] = fv.split('-').map(Number); const fd = new Date(a, mm - 1, d); fechaOk = fd >= min; fechaTxt = fechaLarga(fd); }
+    const listo = nombre && fechaOk;
+    const txt = `Hola, quiero encargar un pastel en Pastelería Nube Dulce (demo Appcito):\n• ${t.n} (${t.d})\n• Sabor: ${f('sab').n}\n• Relleno: ${f('rel').n}\n• Decoración: ${f('dec').n}${msj ? `\n• Mensaje: "${msj}"` : ''}\n• Para el ${fechaTxt}\n• Total: ${usd(total())}\nNombre: ${nombre}`;
+    $('enviar').href = listo ? wa(txt) : '#';
+    $('enviar').setAttribute('aria-disabled', listo ? 'false' : 'true');
+    $('enviar').textContent = listo ? `Encargar por WhatsApp · ${usd(total())}` : (!fechaOk ? 'Escoge una fecha desde ' + fechaLarga(min) : 'Escribe tu nombre');
+    dibujar();
+  }
+  document.querySelector('main').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; sel[b.dataset.k] = b.dataset.v; pintarOps(); actualizar(); });
+  document.addEventListener('input', actualizar); document.addEventListener('change', actualizar);
+  $('enviar').addEventListener('click', e => { if ($('enviar').getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } $('hecho').classList.add('si'); });
+  pintarOps(); actualizar();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
