@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#a33a16">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="La Comalera">
+<meta name="robots" content="noindex, follow">
+<title>La Comalera · Pide tus pupusas</title>
+<meta name="claude:search" content="App terminada e instalable de ejemplo (menú de una pupusería): el cliente escoge pupusas, bebidas y postres, ve el total, comparte su ubicación para la entrega a domicilio y manda el pedido armado por WhatsApp. Colores de maíz y barro, lista con cantidades y carrito abajo. Parecido a un menú de comida a domicilio.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#fff8ec;--ink:#2b1a10;--main:#b5451b;--acc:#f2a51a;--line:#ead7bb}
+header{background:linear-gradient(160deg,#c9531f,#8e2f12);color:#fff8ec;padding:22px 16px 26px;overflow:hidden;position:relative}
+header .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center}
+header p{opacity:.9;margin-top:6px}
+.abierto{display:inline-block;margin-top:10px;background:#fff8ec;color:#8e2f12;font-weight:800;font-size:14px;padding:4px 10px;border-radius:999px}
+.masa{display:flex;gap:8px;align-items:center;margin:18px 0 6px;font-weight:800}
+.masa button{min-height:44px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;color:var(--ink)}
+.masa button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item svg{width:64px;height:64px}
+.item h3{font-size:17px}.item p{font-size:14px;opacity:.75}
+.precio{font-weight:800;color:var(--main)}
+.cant{display:flex;align-items:center;gap:6px}
+.cant button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:22px;font-weight:800;color:var(--main);line-height:1}
+.cant span{min-width:22px;text-align:center;font-weight:800}
+.barra{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;box-shadow:0 -6px 24px rgba(60,30,10,.15);transform:translateY(110%);transition:transform .25s}
+.barra.ver{transform:none}
+.barra .btn{max-width:688px;margin:0 auto}
+.panel{display:none;margin-top:24px;padding:18px;border-radius:18px;background:#fff;border:2px solid var(--line)}
+.panel.ver{display:block}
+.linea{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.total{font-size:20px;font-weight:800;border-top:2px dashed var(--line);margin-top:8px;padding-top:8px}
+.tipo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tipo label{margin:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;font-weight:800;background:#fff}
+.tipo input{width:auto;min-height:0}
+.ubic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-top:14px;border-radius:14px;border:2px solid var(--main);background:#fff;color:var(--main);font-weight:800;font-size:16px}
+.ubic svg{width:22px;height:22px;flex:none}
+.ubic.ok{background:#e7f7ee;border-color:#1fae5b;color:#134d2c}
+.ubicEstado{font-size:14px;margin-top:8px}
+.ubicEstado a{color:var(--main);font-weight:800}
+.instalar{display:none;align-items:center;gap:12px;max-width:720px;margin:14px auto 0;padding:12px 14px;border-radius:16px;background:#fff;border:2px solid var(--line);box-shadow:0 6px 18px rgba(60,30,10,.08)}
+.instalar.ver{display:flex}
+.instalar img{width:46px;height:46px;border-radius:12px;flex:none}
+.instalar div{flex:1;font-size:14px;line-height:1.3}
+.instalar b{display:block;font-size:16px}
+.instalar button{border:0;border-radius:12px;background:var(--main);color:#fff;font-weight:800;font-size:15px;min-height:44px;padding:0 14px;flex:none}
+.instalar .cerrar{background:none;color:var(--ink);opacity:.5;padding:0 6px;font-size:20px}
+.hoja{position:fixed;inset:0;background:rgba(30,15,5,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.hoja.ver{display:flex}
+.hoja>div{background:#fff8ec;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+.hoja h2{font-size:22px}
+.hoja ol{margin:12px 0 16px;padding-left:22px;line-height:1.5;font-weight:700}
+.credito{text-align:center;font-size:13px;opacity:.7;margin:28px 0 110px}
+.credito a{color:var(--main);font-weight:800}
+@media (display-mode:standalone){.instalar{display:none!important}}
+@media(max-width:360px){header .in{grid-template-columns:minmax(0,1fr) 70px}header h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <div>
+      <h1>Pupusería La Comalera</h1>
+      <p>Pupusas hechas al momento en comal de barro. Pide aquí y te lo preparamos.</p>
+      <span class="abierto" id="estado">Abierto hoy de 4:00 p. m. a 10:00 p. m.</span>
+    </div>
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse cx="60" cy="96" rx="52" ry="12" fill="#5c1d0a" opacity=".5"/>
+      <ellipse cx="60" cy="80" rx="54" ry="22" fill="#3b2a22"/>
+      <ellipse cx="60" cy="76" rx="48" ry="17" fill="#5a4034"/>
+      <ellipse cx="60" cy="70" rx="30" ry="11" fill="#f0c16a"/>
+      <ellipse cx="55" cy="67" rx="26" ry="8" fill="#f7d48b"/>
+      <circle cx="48" cy="68" r="2.6" fill="#8a5a22"/><circle cx="64" cy="71" r="2.2" fill="#8a5a22"/><circle cx="70" cy="66" r="1.8" fill="#8a5a22"/>
+      <path d="M44 44c-4-8 4-12 0-20M60 40c-4-8 4-12 0-20M76 44c-4-8 4-12 0-20" stroke="#fff8ec" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+    </svg>
+  </div>
+</header>
+<main>
+  <div class="instalar" id="instalar" role="region" aria-label="Instalar la app">
+    <img src="icon-192.png" alt="">
+    <div><b>Instala nuestra app</b>Tenla en tu pantalla y pide en segundos.</div>
+    <button type="button" id="instalarBtn">Instalar</button>
+    <button type="button" class="cerrar" id="instalarNo" aria-label="Ahora no">×</button>
+  </div>
+  <div class="chips" id="cats" role="toolbar" aria-label="Categorías"></div>
+  <div class="masa" id="masaFila">Masa:
+    <button id="maiz" aria-pressed="true">Maíz</button>
+    <button id="arroz" aria-pressed="false">Arroz</button>
+  </div>
+  <div id="lista"></div>
+  
+
+  <section class="panel" id="panel" aria-label="Tu pedido">
+    <h2>Tu pedido</h2>
+    <div id="resumen" style="margin-top:10px"></div>
+    <label>¿Cómo lo quieres?</label>
+    <div class="tipo">
+      <label><input type="radio" name="tipo" id="llevar" value="llevar" checked> Paso a traerlo</label>
+      <label><input type="radio" name="tipo" id="domicilio" value="domicilio"> A domicilio (+$1.00)</label>
+    </div>
+    <label for="nombre">Tu nombre</label>
+    <input id="nombre" autocomplete="name" placeholder="Ej.: Carmen">
+    <div id="dirBox" style="display:none">
+      <button type="button" class="ubic" id="ubicar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z" fill="currentColor"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg><span id="ubicTxt">Usar mi ubicación actual</span></button>
+      <p class="ubicEstado" id="ubicEstado" aria-live="polite"></p>
+      <label for="dir" id="dirLbl">Dirección</label>
+      <textarea id="dir" placeholder="Colonia, calle, número de casa y un punto de referencia"></textarea>
+    </div>
+    <label for="nota">Nota (opcional)</label>
+    <input id="nota" placeholder="Ej.: curtido aparte, sin chile">
+    <a class="btn wa" id="enviar" style="margin-top:18px" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
+    <p class="hecho" id="hecho">Se abrió WhatsApp con tu pedido ya escrito. Solo toca Enviar allá.</p>
+  </section>
+  <p class="credito">App de ejemplo · hecha por <a href="../../" target="_blank" rel="noopener">Appcito</a></p>
+</main>
+<div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaT">
+  <div>
+    <h2 id="hojaT">Instala la app</h2>
+    <ol id="pasos"></ol>
+    <button class="btn" type="button" id="hojaOk">Entendido</button>
+  </div>
+</div>
+<div class="barra" id="barra"><button class="btn" id="verPedido">Ver pedido</button></div>
+
+<script src="comun.js"></script>
+<script>
+{
+  const ICO = {
+    pupusa: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="27" ry="13" fill="#e9b45a"/><ellipse cx="30" cy="36" rx="24" ry="10" fill="#f5cf85"/><circle cx="22" cy="36" r="2.4" fill="#8a5a22"/><circle cx="36" cy="39" r="2" fill="#8a5a22"/><circle cx="40" cy="33" r="1.7" fill="#8a5a22"/><circle cx="29" cy="32" r="1.5" fill="#7c4a17"/></svg>',
+    vaso: '<svg viewBox="0 0 64 64"><path d="M18 14h28l-4 40H22z" fill="#f4ead8"/><path d="M20 26h24l-3 28H23z" fill="COLOR"/><rect x="16" y="10" width="32" height="6" rx="3" fill="#d9c7a8"/><path d="M38 4l-4 22" stroke="#b5451b" stroke-width="3" stroke-linecap="round"/></svg>',
+    taza: '<svg viewBox="0 0 64 64"><ellipse cx="30" cy="54" rx="22" ry="5" fill="#d9c7a8"/><path d="M12 24h36v14a16 16 0 0 1-16 16h-4a16 16 0 0 1-16-16z" fill="#fff"/><ellipse cx="30" cy="25" rx="18" ry="4" fill="#5a3418"/><path d="M48 30h4a6 6 0 0 1 0 12h-5" stroke="#fff" stroke-width="4" fill="none"/><path d="M24 14c-3-5 3-7 0-12M34 14c-3-5 3-7 0-12" stroke="#c9a57a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+    plato: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="44" rx="28" ry="10" fill="#fff"/><ellipse cx="32" cy="42" rx="20" ry="6" fill="#f1e4cc"/><path d="M16 40c2-12 30-12 32 0z" fill="COLOR"/><path d="M22 34c4-3 16-3 20 0" stroke="#fff3" stroke-width="3" fill="none"/></svg>'
+  };
+  const MENU = [
+    { id: 'rev', cat: 'Pupusas', n: 'Revuelta', d: 'Chicharrón, frijol y queso', p: 0.85, i: 'pupusa' },
+    { id: 'fq', cat: 'Pupusas', n: 'Frijol con queso', d: 'La clásica', p: 0.85, i: 'pupusa' },
+    { id: 'lq', cat: 'Pupusas', n: 'Loroco con queso', d: 'Con flor de loroco', p: 1.00, i: 'pupusa' },
+    { id: 'cq', cat: 'Pupusas', n: 'Chicharrón con queso', d: 'Bien cargada', p: 1.10, i: 'pupusa' },
+    { id: 'aq', cat: 'Pupusas', n: 'Ayote con queso', d: 'Suave y dulcita', p: 1.00, i: 'pupusa' },
+    { id: 'hor', cat: 'Bebidas', n: 'Horchata', d: 'Vaso de 16 oz', p: 1.00, i: 'vaso', c: '#e8d3b0' },
+    { id: 'tam', cat: 'Bebidas', n: 'Fresco de tamarindo', d: 'Vaso de 16 oz', p: 1.00, i: 'vaso', c: '#9a5a2a' },
+    { id: 'caf', cat: 'Bebidas', n: 'Café de olla', d: 'Taza caliente', p: 0.75, i: 'taza' },
+    { id: 'plt', cat: 'Postres', n: 'Plátano en mole', d: 'Porción', p: 1.50, i: 'plato', c: '#5a2e16' },
+    { id: 'qsd', cat: 'Postres', n: 'Quesadilla salvadoreña', d: 'Pan dulce de queso', p: 1.25, i: 'plato', c: '#e3a83c' }
+  ];
+  const CATS = ['Pupusas', 'Bebidas', 'Postres'];
+  const $ = id => document.getElementById(id);
+  let cat = 'Pupusas', masa = 'maíz';
+  const cant = {};
+  try { Object.assign(cant, JSON.parse(localStorage.getItem('comalera') || '{}')); } catch (e) {}
+
+  let ubic = null, ubicFallo = false;
+  const mapa = u => `https://maps.google.com/?q=${u.lat.toFixed(6)},${u.lng.toFixed(6)}`;
+  function ubicar() {
+    const est = $('ubicEstado');
+    if (!navigator.geolocation) { fallo(); return; }
+    $('ubicTxt').textContent = 'Buscando tu ubicación…';
+    navigator.geolocation.getCurrentPosition(p => {
+      ubic = { lat: p.coords.latitude, lng: p.coords.longitude, prec: Math.round(p.coords.accuracy) };
+      ubicFallo = false;
+      $('ubicar').classList.add('ok');
+      $('ubicTxt').textContent = 'Ubicación lista';
+      est.innerHTML = `Va en tu pedido (precisión de unos ${ubic.prec} m). Si te mueves, toca el botón otra vez. <a href="${mapa(ubic)}" target="_blank" rel="noopener">Ver en el mapa</a>`;
+      actualizar();
+    }, fallo, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  function fallo() {
+    ubicFallo = true;
+    $('ubicTxt').textContent = 'Usar mi ubicación actual';
+    $('ubicEstado').textContent = 'No se pudo tomar tu ubicación desde aquí. Escribe tu dirección, o al enviar el pedido toca el clip de WhatsApp, luego «Ubicación», y envía tu ubicación actual.';
+    actualizar();
+  }
+  function icono(it) { return ICO[it.i].replace('COLOR', it.c || '#b5451b'); }
+  function pintarCats() {
+    $('cats').innerHTML = CATS.map(c => `<button aria-pressed="${c === cat}" data-c="${c}">${c}</button>`).join('');
+    $('masaFila').style.display = cat === 'Pupusas' ? 'flex' : 'none';
+  }
+  function pintarLista() {
+    $('lista').innerHTML = MENU.filter(it => it.cat === cat).map(it => `
+      <div class="item">${icono(it)}
+        <div><h3>${it.n}</h3><p>${it.d}</p><span class="precio">${usd(it.p)}</span></div>
+        <div class="cant"><button data-m="${it.id}" aria-label="Quitar ${it.n}">−</button><span id="c-${it.id}">${cant[it.id] || 0}</span><button data-p="${it.id}" aria-label="Agregar ${it.n}">+</button></div>
+      </div>`).join('');
+  }
+  function elegidos() { return MENU.filter(it => cant[it.id] > 0); }
+  function envio() { return $('domicilio').checked ? 1 : 0; }
+  function total() { return elegidos().reduce((s, it) => s + it.p * cant[it.id], 0) + envio(); }
+  function actualizar() {
+    try { localStorage.setItem('comalera', JSON.stringify(cant)); } catch (e) {}
+    const el = elegidos(), n = el.reduce((s, it) => s + cant[it.id], 0);
+    $('barra').classList.toggle('ver', n > 0 && !$('panel').classList.contains('ver'));
+    $('verPedido').textContent = `Ver pedido (${n}) · ${usd(total())}`;
+    $('resumen').innerHTML = el.map(it => `<div class="linea"><span>${cant[it.id]} × ${it.n}</span><span>${usd(it.p * cant[it.id])}</span></div>`).join('')
+      + (envio() ? `<div class="linea"><span>Envío a domicilio</span><span>$1.00</span></div>` : '')
+      + `<div class="linea total"><span>Total</span><span>${usd(total())}</span></div>`;
+    $('dirBox').style.display = envio() ? 'block' : 'none';
+    const nombre = $('nombre').value.trim(), dir = $('dir').value.trim();
+    $('dirLbl').textContent = ubic ? 'Punto de referencia (opcional)' : 'Dirección';
+    const listo = n > 0 && nombre && (!envio() || dir || ubic);
+    const txt = `Hola, quiero hacer un pedido en Pupusería La Comalera (app de ejemplo):\n`
+      + el.map(it => `• ${cant[it.id]} ${it.n}${it.cat === 'Pupusas' ? ' (' + masa + ')' : ''} — ${usd(it.p * cant[it.id])}`).join('\n')
+      + (envio() ? `\n• Envío — $1.00` : '') + `\nTotal: ${usd(total())}\n\nNombre: ${nombre}\n`
+      + (envio() ? `Entrega a domicilio${dir ? ': ' + dir : ''}` + (ubic ? `\nMi ubicación: ${mapa(ubic)}` : (ubicFallo ? '\n(Te mando mi ubicación por aquí)' : '')) : 'Paso a traerlo') + ($('nota').value.trim() ? `\nNota: ${$('nota').value.trim()}` : '');
+    $('enviar').href = listo ? wa(txt) : '#';
+    $('enviar').setAttribute('aria-disabled', listo ? 'false' : 'true');
+    $('enviar').textContent = listo ? 'Enviar pedido por WhatsApp' : (n ? (nombre ? 'Falta tu ubicación o dirección' : 'Escribe tu nombre') : 'Agrega algo al pedido');
+  }
+  $('cats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; pintarCats(); pintarLista(); });
+  $('lista').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.p || b.dataset.m;
+    cant[id] = Math.max(0, (cant[id] || 0) + (b.dataset.p ? 1 : -1));
+    $('c-' + id).textContent = cant[id];
+    actualizar();
+  });
+  for (const m of ['maiz', 'arroz']) $(m).addEventListener('click', () => {
+    masa = m === 'maiz' ? 'maíz' : 'arroz';
+    $('maiz').setAttribute('aria-pressed', m === 'maiz'); $('arroz').setAttribute('aria-pressed', m === 'arroz'); actualizar();
+  });
+  $('verPedido').addEventListener('click', () => { $('panel').classList.add('ver'); actualizar(); $('panel').scrollIntoView({ behavior: 'smooth' }); });
+  document.addEventListener('input', actualizar); document.addEventListener('change', actualizar);
+  $('enviar').addEventListener('click', e => { if ($('enviar').getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } $('hecho').classList.add('si'); });
+  $('ubicar').addEventListener('click', ubicar);
+  pintarCats(); pintarLista(); actualizar();
+}
+</script>
+<script>
+{
+  const caja = document.getElementById('instalar'), hoja = document.getElementById('hoja'), pasos = document.getElementById('pasos');
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let aviso = null, cerrado = false;
+  try { cerrado = sessionStorage.getItem('instalarNo') === '1'; } catch (e) {}
+  if (!instalada && !cerrado) caja.classList.add('ver');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso = e; if (!instalada && !cerrado) caja.classList.add('ver'); });
+  addEventListener('appinstalled', () => { caja.classList.remove('ver'); aviso = null; });
+  document.getElementById('instalarBtn').addEventListener('click', async () => {
+    if (aviso) { aviso.prompt(); const r = await aviso.userChoice; aviso = null; if (r.outcome === 'accepted') caja.classList.remove('ver'); return; }
+    pasos.innerHTML = ios
+      ? '<li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrito con la flecha hacia arriba).</li><li>Toca <b>«Agregar a inicio»</b> y luego <b>Agregar</b>.</li>'
+      : '<li>Toca el menú del navegador (los <b>3 puntitos</b> arriba a la derecha).</li><li>Toca <b>«Instalar app»</b> o <b>«Agregar a la pantalla principal»</b>.</li><li>Confirma y listo: la app queda con su ícono.</li>';
+    hoja.classList.add('ver');
+  });
+  document.getElementById('instalarNo').addEventListener('click', () => { caja.classList.remove('ver'); try { sessionStorage.setItem('instalarNo', '1'); } catch (e) {} });
+  document.getElementById('hojaOk').addEventListener('click', () => hoja.classList.remove('ver'));
+  hoja.addEventListener('click', e => { if (e.target === hoja) hoja.classList.remove('ver'); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
